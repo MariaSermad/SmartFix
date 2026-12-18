@@ -14,6 +14,6 @@ def get_client():
     return Groq(api_key=key)
 
 def ask_groq(messages,temperature=0.3,max_tokens=900):
-    model=_secret("GROQ_MODEL","llama-3.3-70b-versatile")
+    model = _secret("GROQ_MODEL", "openai/gpt-oss-120b")
     response=get_client().chat.completions.create(model=model,messages=messages,temperature=temperature,max_tokens=max_tokens)
     return response.choices[0].message.content
