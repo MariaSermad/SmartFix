@@ -8,7 +8,19 @@ from styles import apply_styles
 CATEGORIES=["Cars","Motorcycles / Bikes","Washing machines","Refrigerators","Air conditioners","Electronics","Generators / Pumps"]
 
 def render_auth():
-    st.markdown("<style>div[data-testid='stButton'] button,div[data-testid='stFormSubmitButton'] button{background:#147b78!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #147b78!important;border-radius:10px!important;font-weight:700!important}div[data-testid='stButton'] button *,div[data-testid='stFormSubmitButton'] button *{color:#fff!important;-webkit-text-fill-color:#fff!important;fill:#fff!important}div[data-testid='stButton'] button:hover,div[data-testid='stFormSubmitButton'] button:hover{background:#0f6668!important;border-color:#0f6668!important;color:#fff!important}</style>",unsafe_allow_html=True)
+    st.markdown("""<style>
+    .stApp{background:linear-gradient(160deg,#FAF8F2,#F2EEE3)!important;color:#26221F!important}
+    .stApp h1,.stApp h2,.stApp h3,.stApp label{color:#26221F!important}
+    div[data-testid="stForm"]{background:#fff!important;border:1px solid #E7E1D3!important;border-radius:16px!important;box-shadow:0 6px 20px rgba(38,34,31,.07)!important}
+    div[data-testid="stTabs"] [role="tab"][aria-selected="true"]{color:#4D3A00!important;background:#F7E7B0!important;border-color:#E0C45C!important}
+    div[data-testid="stButton"] button,div[data-testid="stFormSubmitButton"] button{background:linear-gradient(90deg,#2F2A26,#4A423C)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid transparent!important;border-radius:12px!important;font-weight:700!important;box-shadow:0 6px 16px rgba(38,34,31,.18)!important}
+    div[data-testid="stButton"] button *,div[data-testid="stFormSubmitButton"] button *{color:#fff!important;-webkit-text-fill-color:#fff!important;fill:#fff!important}
+    div[data-testid="stButton"] button:hover,div[data-testid="stFormSubmitButton"] button:hover{filter:brightness(1.2);color:#fff!important}
+    div[data-testid="stTextInput"] input,div[data-testid="stNumberInput"] input,div[data-testid="stTextArea"] textarea,div[data-baseweb="select"]>div{border-color:#BDB5A6!important;background:#fff!important;border-radius:10px!important}
+    div[data-testid="stTextInput"] input:focus,div[data-testid="stNumberInput"] input:focus,div[data-testid="stTextArea"] textarea:focus{border-color:#B45309!important;box-shadow:0 0 0 2px rgba(180,83,9,.15)!important}
+    span[data-baseweb="tag"]{background:#F7E7B0!important;color:#4D3A00!important}
+    span[data-baseweb="tag"] *{color:#4D3A00!important}
+    </style>""",unsafe_allow_html=True)
     st.subheader("SmartFix Technician Portal")
     login,register=st.tabs(["Sign in","Technician registration"])
     with login:
@@ -138,6 +150,39 @@ def render_dashboard(user):
     div[data-testid="stAlert"]{border-radius:13px;background:#fff!important;border:1px solid #dfe8ec!important;box-shadow:0 4px 14px rgba(20,58,76,.035)}
     div[data-testid="stAlert"] p{color:#526a77!important}
     @media(max-width:760px){.block-container{padding-top:3rem!important}.st-key-tech_navbar{width:calc(100vw - 1rem);padding:.5rem .75rem}.st-key-tech_navbar [data-testid="column"]:first-child{top:-.6rem}div[data-testid="stTabs"] [role="tablist"]{justify-content:flex-start}div[data-testid="stTabs"] [role="tab"]{padding:.62rem .72rem!important;font-size:.95rem!important;min-height:2.8rem}div[data-testid="stTabs"] [role="tab"] p,div[data-testid="stTabs"] [role="tab"] span{font-size:.95rem!important}}
+    </style>""",unsafe_allow_html=True)
+    st.markdown("""<style>
+    .stApp:has(.st-key-tech_navbar){background:linear-gradient(160deg,#FAF8F2,#F2EEE3)!important;background-attachment:fixed!important;color:#26221F!important}
+    .stApp:has(.st-key-tech_navbar) h1,.stApp:has(.st-key-tech_navbar) h2,.stApp:has(.st-key-tech_navbar) h3,.stApp:has(.st-key-tech_navbar) [data-testid="stMarkdownContainer"]{color:#26221F!important}
+    .stApp:has(.st-key-tech_navbar) [data-testid="stCaptionContainer"],.stApp:has(.st-key-tech_navbar) .tech-account-label,.stApp:has(.st-key-tech_navbar) .tech-section-subtitle{color:#655D52!important}
+    .stApp:has(.st-key-tech_navbar) .st-key-tech_navbar{background:rgba(255,255,255,.96)!important;border-color:#E7E1D3!important;box-shadow:0 5px 18px rgba(38,34,31,.09)!important}
+    .stApp:has(.st-key-tech_navbar) .tech-avatar{background:linear-gradient(145deg,#2F2A26,#4A423C)!important;box-shadow:0 3px 9px rgba(38,34,31,.2)!important}
+    .stApp:has(.st-key-tech_navbar) .tech-account-name{color:#26221F!important}
+    .stApp:has(.st-key-tech_navbar) .st-key-tech_navbar button{background:linear-gradient(90deg,#2F2A26,#4A423C)!important;border-color:#2F2A26!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 4px 12px rgba(38,34,31,.18)!important}
+    .stApp:has(.st-key-tech_navbar) .st-key-tech_navbar button *{color:#fff!important;-webkit-text-fill-color:#fff!important;fill:#fff!important}
+    .stApp:has(.st-key-tech_navbar) .st-key-tech_navbar button:hover{background:#3A342F!important;border-color:#3A342F!important}
+    .stApp:has(.st-key-tech_navbar) .tech-status{background:#DCFCE7!important;color:#14532D!important;border-color:#86EFAC!important}
+    .stApp:has(.st-key-tech_navbar) .tech-case-status{background:#FEF3C7!important;color:#78350F!important;border-color:#F2C94C!important}
+    .stApp:has(.st-key-tech_navbar) .tech-section-title{color:#26221F!important}
+    .stApp:has(.st-key-tech_navbar) .tech-section-subtitle{color:#655D52!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stTabs"] [role="tablist"]{background:#fff!important;border-color:#E7E1D3!important;box-shadow:0 6px 20px rgba(38,34,31,.07)!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stTabs"] [role="tab"]{color:#655D52!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stTabs"] [role="tab"]:hover{background:#F1ECDD!important;color:#26221F!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stTabs"] [role="tab"][aria-selected="true"]{background:#F7E7B0!important;color:#4D3A00!important;border-color:#E0C45C!important}
+    .stApp:has(.st-key-tech_navbar) [class*="st-key-tech_card_"],.stApp:has(.st-key-tech_navbar) [class*="st-key-tech_empty_state"]{background:#fff!important;border-color:#E7E1D3!important;box-shadow:0 6px 20px rgba(38,34,31,.07)!important}
+    .stApp:has(.st-key-tech_navbar) .tech-empty-state{background:#fff!important;color:#655D52!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stMetric"]{background:linear-gradient(145deg,#fff,#FBF9F3)!important;border-color:#E7E1D3!important;border-top-color:#B45309!important;box-shadow:0 6px 20px rgba(38,34,31,.07)!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stMetricLabel"]{color:#655D52!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stMetricValue"]{color:#26221F!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stForm"]{background:#fff!important;border-color:#E7E1D3!important;box-shadow:0 6px 20px rgba(38,34,31,.07)!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stForm"] label{color:#655D52!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stTextInput"] input,.stApp:has(.st-key-tech_navbar) div[data-testid="stNumberInput"] input,.stApp:has(.st-key-tech_navbar) div[data-testid="stTextArea"] textarea,.stApp:has(.st-key-tech_navbar) div[data-baseweb="select"]>div{background:#fff!important;border-color:#BDB5A6!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stTextInput"] input:focus,.stApp:has(.st-key-tech_navbar) div[data-testid="stNumberInput"] input:focus,.stApp:has(.st-key-tech_navbar) div[data-testid="stTextArea"] textarea:focus{border-color:#B45309!important;box-shadow:0 0 0 2px rgba(180,83,9,.15)!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stButton"] button,.stApp:has(.st-key-tech_navbar) div[data-testid="stFormSubmitButton"] button{background:linear-gradient(90deg,#2F2A26,#4A423C)!important;border-color:#2F2A26!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 6px 16px rgba(38,34,31,.18)!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stButton"] button *, .stApp:has(.st-key-tech_navbar) div[data-testid="stFormSubmitButton"] button *{color:#fff!important;-webkit-text-fill-color:#fff!important;fill:#fff!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stButton"] button:hover,.stApp:has(.st-key-tech_navbar) div[data-testid="stFormSubmitButton"] button:hover{filter:brightness(1.2)!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stAlert"]{background:#fff!important;border-color:#E7E1D3!important}
+    .stApp:has(.st-key-tech_navbar) div[data-testid="stAlert"] p{color:#26221F!important}
     </style>""",unsafe_allow_html=True)
     with st.container(key="tech_navbar"):
         head_left,head_right=st.columns([5,1],vertical_alignment="center")
