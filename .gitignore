@@ -1,0 +1,7 @@
+@"
+.env
+fixbridge.db
+private_uploads/
+__pycache__/
+.venv/
+"@ | Set-Content .gitignore
