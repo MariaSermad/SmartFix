@@ -238,9 +238,9 @@ def render_auth():
 # -----------------------------------------------------------------------------
 
 def _navigate_customer(section):
-    """Set dashboard navigation before Streamlit reruns the page."""
+    """Queue navigation; the radio widget state is updated at the next run start."""
     st.session_state["customer_section"] = section
-    st.session_state["customer_navigation"] = section
+    st.session_state["pending_customer_navigation"] = section
 
 
 def _render_category_cards():
@@ -356,8 +356,10 @@ def _escalate_to_technicians(user, category, history, reason="Customer requested
     st.session_state["technician_filter_category"] = category
     st.session_state["technician_request_id"] = request_id
     st.session_state["technician_escalation_reason"] = reason
+    # Do not mutate a widget key after its widget has been instantiated.
+    # Apply the pending navigation at the start of the next dashboard run.
     st.session_state["customer_section"] = "Technicians"
-    st.session_state["customer_navigation"] = "Technicians"
+    st.session_state["pending_customer_navigation"] = "Technicians"
     st.rerun()
 
 
@@ -644,6 +646,13 @@ def _render_profile(user):
 def render_dashboard(user):
     require_role(user, "customer")
     _ensure_customer_tables()
+
+    # Widget state must be assigned before st.radio is created in this run.
+    pending_section = st.session_state.pop("pending_customer_navigation", None)
+    if pending_section:
+        st.session_state["customer_navigation"] = pending_section
+        st.session_state["customer_section"] = pending_section
+
     first_name = user.get("full_name", "Customer").split()[0]
 
     st.markdown(
