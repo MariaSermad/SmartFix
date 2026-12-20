@@ -14,17 +14,14 @@ from database import (
     list_technicians,
 )
 from groq_client import ask_groq
+from risk import (classify,detect_language,prompt_addendum,HIGH_MESSAGE,CONSENT_LABEL,RESOLVED_PROMPT,RESOLVED_YES,RESOLVED_NO,
+                  LEVELS,NAMES,ensure_case_columns,case_code,update_case)
 
 
 CATEGORIES = [
-    ("Cars", "🚗", "Vehicle inspection, servicing and repairs"),
-    ("Bikes", "🏍️", "Motorcycle and bike maintenance"),
-    ("Home appliances", "🏠", "Fridges, washing machines and more"),
+    ("Vehicles", "🚗", "Cars and motorcycles: inspection, servicing and repairs"),
+    ("Electronics", "📱", "Home appliances, TVs, computers and other devices"),
     ("Plumbing", "🚰", "Leaks, taps, pipes and water systems"),
-    ("Electrical", "💡", "Household electrical troubleshooting"),
-    ("Electronics", "📱", "TVs, computers and other devices"),
-    ("Generators & pumps", "⚙️", "Power backup and water pumps"),
-    ("Air conditioning", "❄️", "AC servicing and cooling issues"),
 ]
 CATEGORY_NAMES = [item[0] for item in CATEGORIES]
 
@@ -246,9 +243,9 @@ def _navigate_customer(section):
 def _render_category_cards():
     st.markdown("### Explore repair categories")
     st.caption("Choose the type of service you need.")
-    columns = st.columns(4)
+    columns = st.columns(len(CATEGORIES))
     for index, (name, emoji, description) in enumerate(CATEGORIES):
-        with columns[index % 4]:
+        with columns[index % len(CATEGORIES)]:
             with st.container(border=True):
                 st.markdown(f"<div style='font-size:2rem'>{emoji}</div>", unsafe_allow_html=True)
                 st.markdown(f"**{name}**")
@@ -375,8 +372,11 @@ def _render_ai_assistant(user):
         index=CATEGORY_NAMES.index(current_category), key="ai_category",
     )
     st.session_state["selected_repair_category"] = selected_category
+    lang_choice = st.radio("Language / زبان", ["Auto", "English", "اردو"], horizontal=True, key="ai_language")
 
     chat_key = f"smartfix_chat_{user['id']}"
+    risk_key = f"smartfix_risk_{user['id']}"
+    ensure_case_columns()
     request_key = f"smartfix_request_{user['id']}"
     if chat_key not in st.session_state:
         st.session_state[chat_key] = []
@@ -389,6 +389,7 @@ def _render_ai_assistant(user):
         if st.button("Start new chat", use_container_width=True):
             st.session_state[chat_key] = []
             st.session_state.pop(request_key, None)
+            st.session_state.pop(risk_key, None)
             st.rerun()
 
     for message in chat_history:
@@ -408,27 +409,29 @@ def _render_ai_assistant(user):
         chat_history.append({"role": "user", "content": clean_prompt})
         st.session_state[chat_key] = chat_history
 
-        # Explicit requests, dissatisfaction and safety-critical symptoms go to our marketplace.
-        if _is_explicit_technician_request(clean_prompt):
-            escalation_reason = "Customer asked for a technician"
-        elif _is_dissatisfied(clean_prompt):
-            escalation_reason = "Customer was not satisfied with AI troubleshooting"
-        elif _requires_professional_now(clean_prompt, selected_category):
-            escalation_reason = "Safety-critical symptom requires professional inspection"
-        else:
-            escalation_reason = None
+        # Workflow: create the case first, screen the risk, then branch (high risk never gets DIY steps).
+        lang = {"English": "en", "اردو": "ur"}.get(lang_choice) or detect_language(clean_prompt)
+        if not st.session_state.get(request_key):
+            st.session_state[request_key] = _create_repair_request(user["id"], selected_category, clean_prompt)
+        request_id = st.session_state[request_key]
+        screened = classify(clean_prompt, selected_category)
+        level = NAMES[max(LEVELS[screened["level"]], LEVELS[st.session_state.get(risk_key, "low")])]
+        st.session_state[risk_key] = level
+        update_case(request_id, risk_level=level, language=lang)
 
-        if escalation_reason:
-            chat_history.append({
-                "role": "assistant",
-                "content": "I understand. For this issue, professional assistance is the safer next step. I'll show you verified SmartFix technicians for this service category.",
-            })
+        if _is_explicit_technician_request(clean_prompt):
+            chat_history.append({"role": "assistant", "content": "I understand. I'll show you verified SmartFix technicians for this service category."})
             st.session_state[chat_key] = chat_history
-            _escalate_to_technicians(user, selected_category, chat_history, escalation_reason)
+            update_case(request_id, issue_description=_conversation_summary(selected_category, chat_history))
+            _escalate_to_technicians(user, selected_category, chat_history, "Customer asked for a technician")
+        if level == "high":
+            chat_history.append({"role": "assistant", "content": HIGH_MESSAGE[lang]})
+            st.session_state[chat_key] = chat_history
+            st.rerun()
 
         messages = [{
             "role": "system",
-            "content": AI_SYSTEM_PROMPT + f"\n\nSelected service category: {selected_category}.",
+            "content": AI_SYSTEM_PROMPT + f"\n\nSelected service category: {selected_category}.\n" + prompt_addendum(level, lang),
         }]
         messages.extend(chat_history[-14:])
         try:
@@ -451,6 +454,30 @@ def _render_ai_assistant(user):
                 "The AI assistant could not respond. Check your Groq API key and model in Streamlit secrets. "
                 f"Details: {exc}"
             )
+
+    request_id = st.session_state.get(request_key)
+    level = st.session_state.get(risk_key, "low")
+    ui_lang = {"English": "en", "اردو": "ur"}.get(lang_choice) or ("ur" if any("\u0600" <= ch <= "\u06FF" for m in chat_history[-1:] for ch in m["content"]) else "en")
+    if request_id:
+        st.caption(f"Case ID: **{case_code(request_id)}**  ·  Risk: **{level}**")
+    if request_id and level == "high":
+        st.divider()
+        agreed = st.checkbox(CONSENT_LABEL[ui_lang], key="handover_consent")
+        if st.button("Find verified technicians", type="primary", disabled=not agreed, use_container_width=True):
+            update_case(request_id, handover_consent=1, issue_description=_conversation_summary(selected_category, chat_history))
+            _escalate_to_technicians(user, selected_category, chat_history, "High-risk case, customer approved sharing")
+        return
+    if request_id and chat_history and chat_history[-1]["role"] == "assistant" and not st.session_state.get("offer_technician_escalation"):
+        st.markdown(f"**{RESOLVED_PROMPT[ui_lang]}**")
+        yes_col, no_col = st.columns(2)
+        if yes_col.button(RESOLVED_YES[ui_lang], key="case_resolved", use_container_width=True):
+            update_case(request_id, outcome="resolved", status="resolved")
+            st.success("Case closed. Glad it is sorted." if ui_lang == "en" else "کیس بند کر دیا گیا۔")
+            return
+        if no_col.button(RESOLVED_NO[ui_lang], key="case_unresolved", use_container_width=True):
+            update_case(request_id, outcome="unresolved")
+            st.session_state["offer_technician_escalation"] = True
+            st.rerun()
 
     user_turns = sum(1 for item in chat_history if item.get("role") == "user")
     st.divider()
@@ -542,11 +569,11 @@ def _render_warranty(user):
 
 def _category_matches(technician_categories, selected_category):
     stored = (technician_categories or "").lower()
+    # Old profiles may still list the earlier, narrower categories, so those words are matched too.
     aliases = {
-        "bikes": ("bikes", "motorcycle", "motorcycles"),
-        "home appliances": ("home appliances", "washing machines", "refrigerators", "appliances"),
-        "air conditioning": ("air conditioning", "air conditioner", "ac"),
-        "generators & pumps": ("generators", "pumps", "generator"),
+        "vehicles": ("vehicles", "cars", "car", "bikes", "motorcycle", "motorcycles"),
+        "electronics": ("electronics", "appliance", "refrigerator", "washing machine", "air condition", "generator"),
+        "plumbing": ("plumbing", "pump"),
     }
     terms = aliases.get(selected_category.lower(), (selected_category.lower(),))
     return any(term in stored for term in terms)

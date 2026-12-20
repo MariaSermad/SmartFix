@@ -5,7 +5,9 @@ from auth import authenticate,hash_password,start_session,require_role,save_veri
 from database import create_technician,get_user_by_email,get_technician_profile,initialize_database,get_connection
 from styles import apply_styles
 
-CATEGORIES=["Cars","Motorcycles / Bikes","Washing machines","Refrigerators","Air conditioners","Electronics","Generators / Pumps"]
+CATEGORIES=["Vehicles","Electronics","Plumbing"]
+# Earlier profiles used narrower names; show them under the new three when a technician edits their profile.
+LEGACY_CATEGORIES={"Cars":"Vehicles","Motorcycles / Bikes":"Vehicles","Washing machines":"Electronics","Refrigerators":"Electronics","Air conditioners":"Electronics"}
 
 def render_auth():
     st.markdown("""<style>
@@ -389,7 +391,7 @@ def render_dashboard(user):
                 area=st.text_input("Areas you serve",value=profile['service_area'])
             with col2:
                 current_categories=[x.strip() for x in (profile.get('categories') or '').split(',') if x.strip()]
-                cats=st.multiselect("Repair expertise",CATEGORIES,default=[x for x in current_categories if x in CATEGORIES])
+                cats=st.multiselect("Repair expertise",CATEGORIES,default=list(dict.fromkeys(LEGACY_CATEGORIES.get(x,x) for x in current_categories if LEGACY_CATEGORIES.get(x,x) in CATEGORIES)))
                 years=st.number_input("Years of experience",min_value=0,max_value=60,value=int(profile['experience_years']))
                 fee=st.number_input("Visit / inspection fee (PKR)",min_value=0.0,max_value=100000.0,value=float(profile['visit_fee'] or 0),step=100.0)
                 bio=st.text_area("Professional introduction",value=profile.get('bio') or '',max_chars=500,height=125)
